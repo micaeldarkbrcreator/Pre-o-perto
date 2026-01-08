@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Preço Perto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://unpkg.com/quagga/dist/quagga.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      text-align: center;
+      padding: 20px;
+    }
+    button {
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #2ecc71;
+      color: white;
+    }
+    #camera {
+      width: 100%;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>📷 Preço Perto</h1>
+  <p>Escaneie o código de barras do produto</p>
+
+  <button onclick="startScanner()">Escanear Produto</button>
+
+  <div id="camera"></div>
+  <p id="result"></p>
+
+  <script>
+    function startScanner() {
+      Quagga.init({
+        inputStream: {
+          name: "Live",
+          type: "LiveStream",
+          target: document.querySelector('#camera'),
+          constraints: {
+            facingMode: "environment"
+          }
+        },
+        decoder: {
+          readers: ["ean_reader"]
+        }
+      }, function (err) {
+        if (err) {
+          alert("Erro ao abrir câmera");
+          return;
+        }
+        Quagga.start();
+      });
+
+      Quagga.onDetected(function (data) {
+        document.getElementById("result").innerText =
+          "Código detectado: " + data.codeResult.code;
+
+        Quagga.stop();
+      });
+    }
+  </script>
+</body>
+</html>
